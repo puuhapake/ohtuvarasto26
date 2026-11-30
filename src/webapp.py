@@ -5,7 +5,7 @@ import math
 
 from flask import Flask, flash, redirect, render_template, request, url_for
 
-try:
+try: # pylint: disable=import-error
     from .varasto import Varasto
 except ImportError:
     from varasto import Varasto
