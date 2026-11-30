@@ -2,7 +2,7 @@
 
 import unittest
 
-from webapp import create_app
+from src.webapp import create_app
 
 
 class TestWarehouseWebApp(unittest.TestCase):

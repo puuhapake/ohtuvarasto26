@@ -5,10 +5,7 @@ import math
 
 from flask import Flask, flash, redirect, render_template, request, url_for
 
-try:
-    from .varasto import Varasto
-except ImportError:  # Support importing webapp directly from the src test path.
-    from varasto import Varasto
+from .varasto import Varasto
 
 
 @dataclass
@@ -20,7 +17,7 @@ class Warehouse:
     stock: Varasto
 
 
-def _positive_number(value, field_name):
+def _clamp_positive(value, field_name):
     try:
         number = float(value)
     except (TypeError, ValueError):
@@ -48,7 +45,7 @@ def create_app():  # pylint: disable=too-many-statements
             flash("Warehouse name is required.", "error")
             return redirect(url_for("index"))
         try:
-            capacity = _positive_number(
+            capacity = _clamp_positive(
                 request.form.get("capacity"), "Capacity"
             )
         except ValueError as error:
@@ -68,7 +65,7 @@ def create_app():  # pylint: disable=too-many-statements
         if warehouse is None:
             return "Warehouse not found", 404
         try:
-            amount = _positive_number(request.form.get("amount"), "Amount")
+            amount = _clamp_positive(request.form.get("amount"), "Amount")
         except ValueError as error:
             flash(str(error), "error")
             return redirect(url_for("index"))
@@ -90,7 +87,7 @@ def create_app():  # pylint: disable=too-many-statements
         if warehouse is None:
             return "Warehouse not found", 404
         try:
-            amount = _positive_number(request.form.get("amount"), "Amount")
+            amount = _clamp_positive(request.form.get("amount"), "Amount")
         except ValueError as error:
             flash(str(error), "error")
             return redirect(url_for("index"))
@@ -103,7 +100,10 @@ def create_app():  # pylint: disable=too-many-statements
 
 
 def _find_warehouse(warehouses, warehouse_id):
-    return next((w for w in warehouses if w.id == warehouse_id), None)
+    for warehouse in warehouses:
+        if warehouse.id == warehouse_id:
+            return warehouse
+    return None
 
 
 app = create_app()
