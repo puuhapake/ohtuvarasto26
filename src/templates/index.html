@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warehouse manager</title>
+    <style>
+      :root { color-scheme: light; font-family: system-ui, sans-serif; }
+      body { max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #172033; }
+      h1, h2 { color: #123b5d; }
+      section, .warehouse { border: 1px solid #cbd5e1; border-radius: .6rem; padding: 1rem; margin: 1rem 0; }
+      form { display: flex; flex-wrap: wrap; align-items: end; gap: .7rem; }
+      label { display: grid; gap: .25rem; }
+      input, button { font: inherit; padding: .45rem .6rem; }
+      button { cursor: pointer; border: 0; border-radius: .3rem; background: #135b83; color: white; }
+      .actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+      .message { padding: .7rem; border-radius: .3rem; background: #e8f4e8; }
+      .error { background: #fde8e8; }
+      .empty { color: #526174; }
+      .balance { font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <h1>Warehouse manager</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <p class="message {{ category }}" role="status">{{ message }}</p>
+      {% endfor %}
+    {% endwith %}
+
+    <section aria-labelledby="create-heading">
+      <h2 id="create-heading">Create a warehouse</h2>
+      <form action="{{ url_for('create_warehouse') }}" method="post">
+        <label>Warehouse name
+          <input name="name" required maxlength="100">
+        </label>
+        <label>Capacity
+          <input name="capacity" type="number" min="0.000001" step="any" required>
+        </label>
+        <button type="submit">Create warehouse</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="warehouses-heading">
+      <h2 id="warehouses-heading">Warehouses</h2>
+      {% if warehouses %}
+        {% for warehouse in warehouses %}
+          <article class="warehouse">
+            <h3>{{ warehouse.name }}</h3>
+            <p class="balance">Balance (saldo): {{ "%.15g"|format(warehouse.stock.saldo) }} / {{ "%.15g"|format(warehouse.stock.tilavuus) }}</p>
+            <div class="actions">
+              <form action="{{ url_for('add_items', warehouse_id=warehouse.id) }}" method="post">
+                <label>Add amount
+                  <input name="amount" type="number" min="0.000001" step="any" required>
+                </label>
+                <button type="submit">Add items</button>
+              </form>
+              <form action="{{ url_for('remove_items', warehouse_id=warehouse.id) }}" method="post">
+                <label>Remove amount
+                  <input name="amount" type="number" min="0.000001" step="any" required>
+                </label>
+                <button type="submit">Remove items</button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      {% else %}
+        <p class="empty">No warehouses yet. Create one above to get started.</p>
+      {% endif %}
+    </section>
+  </body>
+</html>
