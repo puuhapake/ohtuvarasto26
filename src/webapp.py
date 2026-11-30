@@ -5,8 +5,10 @@ import math
 
 from flask import Flask, flash, redirect, render_template, request, url_for
 
-from .varasto import Varasto
-
+try:
+    from .varasto import Varasto
+except ImportError:
+    from varasto import Varasto
 
 @dataclass
 class Warehouse:
